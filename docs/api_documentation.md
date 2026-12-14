@@ -49,6 +49,8 @@ Clients can only set `title`, `description`, `type`, `category`, `priority`, `st
 
 The allowed values are defined once in `server/utils/constants.js`.
 
+`type`, `category`, `priority` and `status` cannot be `null`: leave a field out to get its default, but sending `null` returns `400` with "`<Field> is required`".
+
 ## Endpoints
 
 | Method | Path | Purpose |

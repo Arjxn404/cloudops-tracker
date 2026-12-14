@@ -11,7 +11,9 @@ export async function connectDB() {
       'MONGODB_URI is not set. Copy server/.env.example to server/.env and add your MongoDB connection string.'
     );
   }
-  await mongoose.connect(uri);
+  // Give up after 10 s (default is 30 s) if no MongoDB server can be reached,
+  // e.g. when this computer's IP is not in the Atlas Network Access list.
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
   console.log(`MongoDB connected (database: ${mongoose.connection.name})`);
   return mongoose.connection;
 }

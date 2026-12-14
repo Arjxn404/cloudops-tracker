@@ -70,6 +70,13 @@ describe('POST /api/tasks', () => {
     assert.match(res.body.error.details.category, /Category must be one of/);
   });
 
+  test('null enum values return 400 instead of being saved', async () => {
+    const res = await createTask({ title: 'Valid title', category: null, priority: null });
+    assert.equal(res.status, 400);
+    assert.ok(res.body.error.details.category);
+    assert.ok(res.body.error.details.priority);
+  });
+
   test('malformed JSON returns 400', async () => {
     const res = await api
       .post('/api/tasks')
@@ -225,6 +232,17 @@ describe('PUT /api/tasks/:id', () => {
     assert.equal(res.status, 400);
     assert.ok(res.body.error.details.title);
     assert.ok(res.body.error.details.status);
+  });
+
+  test('null status or type returns 400 and leaves the task unchanged', async () => {
+    const [task] = await seed();
+    const res = await api.put(`/api/tasks/${task._id}`).send({ status: null, type: null });
+    assert.equal(res.status, 400);
+    assert.ok(res.body.error.details.status);
+    assert.ok(res.body.error.details.type);
+    const after = await api.get(`/api/tasks/${task._id}`);
+    assert.equal(after.body.data.status, 'Open');
+    assert.equal(after.body.data.type, 'Incident');
   });
 
   test('invalid id returns 400 and nonexistent id returns 404', async () => {

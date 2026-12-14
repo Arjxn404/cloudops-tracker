@@ -6,6 +6,11 @@ const enumOf = (values, label) => ({
   message: `${label} must be one of: ${values.join(', ')}`,
 });
 
+// The enum fields below are also "required": Mongoose skips the enum check for null,
+// so without it a request like { status: null } would be saved.
+// The default still applies when the field is simply left out.
+const required = (label) => [true, `${label} is required`];
+
 const taskSchema = new mongoose.Schema(
   {
     title: {
@@ -23,21 +28,25 @@ const taskSchema = new mongoose.Schema(
     },
     type: {
       type: String,
+      required: required('Type'),
       enum: enumOf(TASK_TYPES, 'Type'),
       default: 'Task',
     },
     category: {
       type: String,
+      required: required('Category'),
       enum: enumOf(CATEGORIES, 'Category'),
       default: 'General',
     },
     priority: {
       type: String,
+      required: required('Priority'),
       enum: enumOf(PRIORITIES, 'Priority'),
       default: 'Medium',
     },
     status: {
       type: String,
+      required: required('Status'),
       enum: enumOf(STATUSES, 'Status'),
       default: 'Open',
     },
