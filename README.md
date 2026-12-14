@@ -93,7 +93,7 @@ cloudops-tracker/
 ## Installation
 
 ```bash
-git clone https://github.com/<your-github-username>/cloudops-tracker.git
+git clone https://github.com/Arjxn404/cloudops-tracker.git
 cd cloudops-tracker
 
 npm install            # root tools (concurrently)
@@ -225,7 +225,7 @@ Full request and response examples: [docs/api_documentation.md](docs/api_documen
 npm test               # from the root: runs the server test suite
 ```
 
-- **33 automated API tests** cover every endpoint, validation, invalid and nonexistent ids, malformed JSON, search, filters, sorting and dashboard statistics.
+- **35 automated API tests** cover every endpoint, validation, invalid and nonexistent ids, malformed JSON, search, filters, sorting, dashboard statistics and an update racing a delete.
 - The tests use an in-memory MongoDB (`mongodb-memory-server`), so they need no Atlas account and no `.env` file. The first run downloads a MongoDB binary.
 - Frontend checks: `cd client`, then `npm run lint` and `npm run build`.
 

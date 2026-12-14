@@ -33,7 +33,7 @@ The automated tests do not need Atlas or a `.env` file. Each test file starts it
 
 ## Automated API Tests
 
-**Result: 33 tests, 33 passed, 0 failed** (`npm test`, about 5 seconds).
+**Result: 35 tests, 35 passed, 0 failed** (`npm test`, about 5 seconds).
 
 | Group | Test | Result |
 | --- | --- | --- |
@@ -66,6 +66,8 @@ The automated tests do not need Atlas or a `.env` file. Each test file starts it
 | PATCH /api/tasks/:id/status | Invalid status returns 400 | Pass |
 | PATCH /api/tasks/:id/status | Missing status returns 400 | Pass |
 | PATCH /api/tasks/:id/status | Invalid id returns 400; nonexistent id returns 404 | Pass |
+| Update racing a delete | PUT returns 404 (not 500) when the task is deleted between loading and saving | Pass |
+| Update racing a delete | PATCH status returns 404 (not 500) when the task is deleted between loading and saving | Pass |
 | DELETE /api/tasks/:id | Deletes a task (200), then GET returns 404 | Pass |
 | DELETE /api/tasks/:id | Invalid id returns 400; nonexistent id returns 404 | Pass |
 | Dashboard | Stats are zero-filled when there are no tasks | Pass |
@@ -133,7 +135,7 @@ These were run in the Claude desktop app's built-in browser against the real Atl
 | 8 | Task deletion works | Automated DELETE tests; manual 9–10; browser 10 | Pass |
 | 9 | Status update works | Automated PATCH tests; manual 7; browser 8–9 | Pass |
 | 10 | Search works | Automated search tests; manual 5; browser 14 | Pass |
-| 11 | Filtering works | Automated filter tests; manual 6; browser 14 (URL filters) | Pass for the API and URL filters. **Pending:** filtering through the FilterBar dropdowns (FilterBar is being built in Code0 Activity 4). |
+| 11 | Filtering works | Automated filter tests; manual 6; browser 14 (URL filters) | Pass. FilterBar browser checks: 15 of 16 passed. The failed check (Back did not return to the previous filters) was fixed in commit ed184c9 and retested: Pass. |
 | 12 | Invalid form submissions are handled | Browser 5 | Pass |
 | 13 | Invalid API requests are handled | Automated 400 tests (validation, malformed JSON, invalid filters, `null` values); 413 check | Pass |
 | 14 | Invalid IDs are handled | Automated invalid-id tests; browser 12 | Pass |
@@ -148,6 +150,8 @@ These were run in the Claude desktop app's built-in browser against the real Atl
 2. **`null` values bypassed enum validation.** Mongoose skips the `enum` check for `null`, so `PUT { "status": null }` or `POST { "category": null }` would have saved `null`. The fix makes `type`, `category`, `priority` and `status` `required` (defaults still apply when a field is left out). Two regression tests were added and pass.
 3. **The task title column was too narrow at 1024 px.** Titles wrapped onto four lines. Fixed with a minimum width for the title column and no wrapping for the date column.
 4. **Lint warning `set-state-in-effect` on the dashboard.** The data-loading code was moved into a reusable `useApi` hook. Lint now reports 0 warnings.
+5. **The Back button skipped filter changes.** Every filter change replaced the current browser history entry, so Back left the task list instead of returning to the previous filters. Dropdown, sort and Clear changes now add a history entry; typing in the search box still replaces it. Fixed in commit ed184c9 and retested in the browser.
+6. **An update racing a delete returned 500.** If a task was deleted between the update handler loading it and saving it, Mongoose threw `DocumentNotFoundError`, which the error handler did not map, so the client got a 500. The error handler now returns 404 "Task not found" (Code0 Activity 5). Two regression tests were added and pass, and a separate check that sends a real DELETE request in the middle of a PUT and a PATCH also returns 404.
 
 ## Open Observations
 
