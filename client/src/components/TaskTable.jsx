@@ -50,7 +50,7 @@ export default function TaskTable({ tasks, onStatusChange, updatingId }) {
               </select>
             </td>
             <td data-label="Assigned to">{task.assignedTo || <span className="muted">Unassigned</span>}</td>
-            <td data-label="Updated" className="muted">
+            <td data-label="Updated" className="muted cell-date">
               {formatDate(task.updatedAt)}
             </td>
           </tr>

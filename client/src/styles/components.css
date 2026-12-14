@@ -180,7 +180,7 @@
 .status-in-progress { background: #fef3c7; color: var(--color-progress); }
 .status-resolved { background: #dcfce7; color: var(--color-resolved); }
 
-.priority { background: transparent; padding-left: 0; }
+.priority { background: transparent; padding-left: 0; padding-right: 0; }
 .priority .dot { width: 9px; height: 9px; border-radius: 50%; }
 .priority-low { color: var(--color-low); }
 .priority-low .dot { background: var(--color-low); }
@@ -227,8 +227,16 @@
   background: #fafbfd;
 }
 
+.cell-title {
+  min-width: 220px;
+}
+
 .cell-title a {
   font-weight: 600;
+}
+
+.cell-date {
+  white-space: nowrap;
 }
 
 .status-select {
