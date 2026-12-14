@@ -38,12 +38,15 @@ export default function TaskList() {
         else next.set(name, value);
         return next;
       },
-      { replace: true } // don't add a history entry for every keystroke
+      // Typing in the search box replaces the current history entry, so Back
+      // doesn't step through every letter. Dropdown and sort changes add an
+      // entry, so Back returns to the previous filters.
+      { replace: name === 'search' }
     );
   }
 
   function handleReset() {
-    setSearchParams({}, { replace: true });
+    setSearchParams({});
   }
 
   async function handleStatusChange(task, status) {
