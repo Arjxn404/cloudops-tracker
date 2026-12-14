@@ -1,8 +1,15 @@
+import { Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout.jsx'
+import NotFound from './pages/NotFound.jsx'
+
 function App() {
   return (
-    <main style={{ padding: '2rem' }}>
-      <h1>CloudOps Tracker – setup OK</h1>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<h1>Dashboard</h1>} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   )
 }
 
