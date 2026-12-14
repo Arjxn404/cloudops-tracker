@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import app from '../app.js';
+import Task from '../models/Task.js';
 
 useTestDatabase();
 
@@ -282,6 +283,36 @@ describe('PATCH /api/tasks/:id/status', () => {
   test('invalid id returns 400 and nonexistent id returns 404', async () => {
     assert.equal((await api.patch('/api/tasks/xyz/status').send({ status: 'Open' })).status, 400);
     assert.equal((await api.patch(`/api/tasks/${missingId()}/status`).send({ status: 'Open' })).status, 404);
+  });
+});
+
+describe('update racing a delete', () => {
+  // Simulates a DELETE landing between the handler's findById and its save():
+  // the document is loaded, then removed from the database before save() runs.
+  function deleteAfterLoad(t) {
+    const original = Task.findById;
+    t.mock.method(Task, 'findById', async function (...args) {
+      const doc = await original.apply(this, args);
+      if (doc) await Task.deleteOne({ _id: doc._id });
+      return doc;
+    });
+  }
+
+  test('PUT returns 404, not 500, when the task is deleted mid-update', async (t) => {
+    const [task] = await seed();
+    deleteAfterLoad(t);
+    const res = await api.put(`/api/tasks/${task._id}`).send({ title: 'Updated title' });
+    assert.equal(res.status, 404);
+    assert.equal(res.body.success, false);
+    assert.equal(res.body.error.message, 'Task not found');
+  });
+
+  test('PATCH status returns 404, not 500, when the task is deleted mid-update', async (t) => {
+    const [task] = await seed();
+    deleteAfterLoad(t);
+    const res = await api.patch(`/api/tasks/${task._id}/status`).send({ status: 'Resolved' });
+    assert.equal(res.status, 404);
+    assert.equal(res.body.error.message, 'Task not found');
   });
 });
 

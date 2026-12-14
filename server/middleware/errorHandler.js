@@ -22,6 +22,14 @@ function normalize(err) {
     return { status: 400, message: `Invalid value for ${err.path}` };
   }
 
+  // save() found no document to update: it was deleted after we loaded it
+  // (e.g. a DELETE landing between findById and save in an update handler)
+  if (err instanceof mongoose.Error.DocumentNotFoundError) {
+    // Mongoose only puts the model name in the message: '... on model "Task"'
+    const model = /on model "([^"]+)"/.exec(err.message)?.[1] || 'Resource';
+    return { status: 404, message: `${model} not found` };
+  }
+
   // Unique index violation
   if (err.code === 11000) {
     return { status: 409, message: 'Duplicate value', details: err.keyValue };
