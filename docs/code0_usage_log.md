@@ -1,22 +1,49 @@
 # Code0 Usage Log
 
-> Template only. Fill each activity in yourself from a real Code0 session in VS Code. Paste prompts and responses exactly as entered and received.
+> Prompts and responses are copied from the Code0 (CodeZero) sessions in VS Code: Activities 2-4 word for word from the full session text, Activities 1 and 5 from the screenshots (only the visible part). Each Code0 suggestion was checked against the code with tests and scripts; some of those checks were run with Claude Code.
 
 ## Activity 1
 
 ### Development task
 
+Understand the project structure and architecture
+
 ### Exact prompt entered into Code0
+
+> Activity 1: explain the project's structure and architecture.
 
 ### Code0's actual response
 
+~~~~text
+Thought
+Listed files in cloudops-tracker
+Found files matching **/*.{js,jsx,ts,tsx,json,md,py,yml,yaml,sql,css…
+Ran Power shell git ls-files
+Thought
+Read 18 files
+Thought
+Read 3 files
+Thought
+CloudOps Tracker is a MERN app (MongoDB, Express, React, Node) for tracking cloud infrastructure tasks and incidents. It's a monorepo with a separate `client/` and `server/`, and the two talk only over a JSON REST API under `/api`. I read this from your local checkout, because CodeZero hasn't indexed this repository.
+~~~~
+
+(Transcribed from the screenshot; the visible part of the reply is reproduced above.)
+
 ### How it helped
+
+It gave a quick map of the codebase before any review work: a MERN monorepo with separate `client/` and `server/` folders that only talk to each other through a JSON REST API under `/api`. That made the later schema, API and component activities easier to scope.
 
 ### How I verified it
 
+The visible part of the explanation was compared with the repository. `client/` and `server/` are separate packages, the client calls the API through `/api` (the Vite dev server proxies it to Express), and Express mounts its routes under `/api/tasks`, `/api/dashboard` and `/api/health`. The visible explanation matched the code.
+
 ### Final outcome
 
+No code changes. Used as orientation for Activities 2-5.
+
 ### Evidence
+
+screenshots/code0/activity-1.png
 
 ## Activity 2
 
@@ -92,9 +119,15 @@ None of these are blocking. If you want any of them done, #1 and #2 are each a f
 
 ### How it helped
 
+Code0 reviewed `server/models/Task.js` and found no bugs. It confirmed that `required` on the four list fields stops `null` from being saved, and suggested indexes on `createdAt`/`updatedAt`, a `pre('validate')` hook for `resolvedAt`, and a setter that turns `null` into `''` for `description` and `assignedTo`.
+
 ### How I verified it
 
+Each point was checked against `Task.js` and `taskController.js`. The `null` protection on the list fields is covered by the existing POST and PUT `null` tests, which pass. The index, hook and setter suggestions are valid, but none is needed at this data size.
+
 ### Final outcome
+
+The schema was kept as it is. The suggestions are possible future improvements.
 
 ### Evidence
 
@@ -202,9 +235,15 @@ I haven't changed anything. Points 1–4 together are about a dozen lines, and I
 
 ### How it helped
 
+Code0 (with its PR Reviewer helper) found a real bug: if a task is deleted between `findById` and `save()` in an update, the API returns 500 instead of 404. It also pointed out that the list has no pagination, that priority sorting happens in memory and that there is no authentication.
+
 ### How I verified it
 
+A script against an in-memory MongoDB confirmed the bug: `save()` after a delete throws `DocumentNotFoundError`, and the error handler returned 500. Code0 also claimed that `mongoose.isValidObjectId` accepts any 12-character string. Tested on Mongoose 9.13.4, `isValidObjectId('abcdefghijkl')` is `false` and `GET /api/tasks/abcdefghijkl` returns 400, so that claim does not apply to this version.
+
 ### Final outcome
+
+The race bug became Activity 5. Pagination, in-memory priority sorting and authentication are listed as known limitations in the README. `validateObjectId` was not changed.
 
 ### Evidence
 
@@ -320,9 +359,15 @@ The two untracked screenshots in `screenshots/code0/` are untouched, and nothing
 
 ### How it helped
 
+Code0 wrote `client/src/components/FilterBar.jsx` from the props listed in the TODO: a search box, Status, Priority, Category and Type dropdowns with an "All ..." option, a Sort select and a Clear button that is disabled when every filter is at its default.
+
 ### How I verified it
 
+`npm run lint` and `npm run build` passed. 16 browser checks were run (each dropdown, the four sorts, combined filters with search, Clear, refresh, the empty state, 375 px and 1280 px layouts, keyboard access and the console): 15 passed. The failed check, Back not returning to the previous filters, was caused by `TaskList.jsx` replacing browser history entries, not by FilterBar. It was fixed in commit `ed184c9` and retested.
+
 ### Final outcome
+
+FilterBar was committed in `4d2f2b0` exactly as Code0 wrote it.
 
 ### Evidence
 
@@ -332,14 +377,66 @@ screenshots/code0/activity-4.png
 
 ### Development task
 
+Debug: 500 instead of 404 when a task is deleted during an update
+
 ### Exact prompt entered into Code0
+
+> Please investigate and fix the...
+
+(Only the start of the prompt is visible in the screenshot, as the session title.)
 
 ### Code0's actual response
 
+~~~~text
+Searched for save\(|findById|deleteOne|findByIdAnd|DocumentN…
+Read taskController.js
+Read tasks.test.js
+Thought for 1s
+Read package.json
+Found files matching […]
+Thought
+This is a small, named fix, so I'[…]
+5xx fallthrough so no other m[…]
+Editing errorHandler.js
+
+Allow Edit?
+C:\Users\ARJUN V\Documents\cloudops-tracker\server\middleware\errorHandl…  +6 -0
+@@ -25,1 +25,7 @@
+25 +  // save() found no document to update: it was deleted after we[…]
+26 +  // (e.g. a DELETE landing between findById and save in an upda[…]
+27 +  if (err instanceof mongoose.Error.DocumentNotFoundError) {
+28 +    return { status: 404, message: `${err.modelName || 'Document[…]
+29 +  }
+30 +
+31     // Unique index violation
+server\middleware\errorHandler.js
+This writes to cloudops-tracker at C:\Users\ARJUN V\Documents\cloudops-tracker. File: C:\Users\ARJUN V\Documents\cloudops-tracker\server\middleware\errorHandler.js. No plan has been approved, so the change is yours to allow.
+[Cancel...] [Allow]
+
+Editing errorHandler.js ••• 36s
+~~~~
+
+(Transcribed from the screenshot; the visible part of the reply is reproduced above. `[…]` marks text cut off in the screenshot.)
+
+Files changed in the commit for this activity (`git show 1583139 --stat`):
+
+- `server/middleware/errorHandler.js` (+8)
+- `server/tests/tasks.test.js` (+31)
+
+The screenshot shows Code0's first draft, which used `err.modelName`. The committed version reads the model name from the error message instead (`/on model "([^"]+)"/`) and falls back to `Resource`.
+
 ### How it helped
+
+Code0 added a `DocumentNotFoundError` case to `server/middleware/errorHandler.js` that returns 404 "Task not found" in the standard error shape, and two regression tests (PUT and PATCH) that delete the task right after the handler loads it.
 
 ### How I verified it
 
+`npm test`: 35 tests, 35 passed (33 existing plus the 2 new ones). A separate check ran the real app against an in-memory MongoDB and sent a real DELETE request between loading and saving: PUT and PATCH both returned 404 `{"success":false,"error":{"message":"Task not found"}}` and the task was not recreated. Calling the error handler directly confirmed that the other error types keep their status codes (15 of 15 checks passed).
+
 ### Final outcome
 
+Committed in `1583139`. An update that races a delete now returns 404 instead of 500.
+
 ### Evidence
+
+screenshots/code0/activity-5.png

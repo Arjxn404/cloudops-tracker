@@ -233,11 +233,19 @@ Manual Atlas tests, browser tests and the full results are in [docs/testing_repo
 
 ## Code0 AI Development Experience
 
-To be completed by Arjun from docs/code0_usage_log.md after the activities are finished.
+Code0 (CodeZero) was used in VS Code for five activities across the project: understanding the codebase, reviewing the database schema, reviewing the REST API, building a React component and fixing a bug. It was most useful as a reviewer: it read the controller, routes and tests together and found a real race condition that the test suite did not cover. Every suggestion was checked independently with tests or scripts before it was accepted. One claim was disproved: Code0 said `mongoose.isValidObjectId` accepts any 12-character string, but on the installed Mongoose 9.13.4 it does not, so the id validator was left unchanged.
 
 ## Code0 Development Activities
 
-To be completed by Arjun from docs/code0_usage_log.md after the activities are finished.
+Full prompts, responses and screenshots: [docs/code0_usage_log.md](docs/code0_usage_log.md).
+
+| # | Task | What Code0 did | How it was verified | Outcome |
+| --- | --- | --- | --- | --- |
+| 1 | Understand the project structure and architecture | Read the repository and explained the MERN monorepo and the `/api` boundary | Compared with the folder structure, Vite proxy and Express routes | Matched the code; no changes |
+| 2 | Review the Mongoose Task schema | Found no bugs; suggested indexes, a `resolvedAt` hook and `null` setters | Checked against the model and controller; `null` tests pass | Schema kept; suggestions noted as future improvements |
+| 3 | Review the Express REST API controller | Found a 500-instead-of-404 race; flagged pagination and auth | Race confirmed with a script; the 12-character id claim tested and found false for Mongoose 9.13.4 | Race fixed in Activity 5; limitations documented |
+| 4 | Build the FilterBar React component | Wrote `FilterBar.jsx` with four dropdowns, sort and Clear | Lint, build and 16 browser checks (15 passed; the Back-button failure was in `TaskList.jsx`, fixed and retested) | Committed as written |
+| 5 | Debug: 500 instead of 404 when a task is deleted during an update | Mapped `DocumentNotFoundError` to 404 and added 2 tests | 35/35 tests; a real DELETE during PUT and PATCH returns 404 | Fixed |
 
 ## Known Limitations
 
